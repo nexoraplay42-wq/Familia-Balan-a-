@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cantinho da Família</title>
+  <style>
+    :root {
+      --primary: #25D366;
+      --primary-dark: #128C7E;
+      --bg: #F0F2F5;
+      --card-bg: #FFFFFF;
+      --text: #333333;
+      --danger: #ff5252;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 30px; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      text-align: center;
+      padding: 30px 20px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .container { max-width: 500px; margin: 20px auto; padding: 0 15px; }
+
+    .btn-whatsapp {
+      display: flex; align-items: center; justify-content: center;
+      background-color: var(--primary); color: white; text-decoration: none;
+      font-weight: bold; font-size: 1.1rem; padding: 16px; border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3); margin-bottom: 25px;
+    }
+
+    .card {
+      background: var(--card-bg); border-radius: 14px; padding: 20px;
+      margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .card h2 { font-size: 1.2rem; color: var(--primary-dark); margin-bottom: 15px; }
+
+    .input-group { display: flex; gap: 8px; margin-bottom: 15px; }
+    input {
+      flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; outline: none;
+    }
+    button.btn-add {
+      background: var(--primary-dark); color: white; border: none;
+      padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer;
+    }
+
+    ul { list-style: none; }
+    li {
+      padding: 10px 0; border-bottom: 1px solid #eee;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    li:last-child { border-bottom: none; }
+
+    .btn-del {
+      background: none; border: none; color: var(--danger);
+      font-weight: bold; cursor: pointer; margin-left: 10px; font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🏡 Família Unida</h1>
+    <p>Nosso cantinho especial de comunicação</p>
+  </header>
+
+  <div class="container">
+    <!-- LINK DO GRUPO -->
+    <a href="https://chat.whatsapp.com/GAfzTqbLwavI9z2mWV7hjc?s=cl&p=a&ilr=1" class="btn-whatsapp" target="_blank">
+      💬 Entrar no Grupo do WhatsApp
+    </a>
+
+    <!-- QUADRO DE AVISOS -->
+    <div class="card">
+      <h2>📌 Quadro de Avisos</h2>
+      <div class="input-group">
+        <input type="text" id="novoAviso" placeholder="Digite um aviso...">
+        <button class="btn-add" onclick="adicionarAviso()">+</button>
+      </div>
+      <ul id="listaAvisos"></ul>
+    </div>
+
+    <!-- ANIVERSÁRIOS DO MÊS -->
+    <div class="card">
+      <h2>🎂 Aniversários</h2>
+      <div class="input-group">
+        <input type="text" id="nomeNiver" placeholder="Nome">
+        <input type="text" id="dataNiver" placeholder="DD/MM" style="max-width: 80px;">
+        <button class="btn-add" onclick="adicionarNiver()">+</button>
+      </div>
+      <ul id="listaNivers"></ul>
+    </div>
+  </div>
+
+  <script>
+    // Carregar dados salvos ao abrir o app
+    document.addEventListener("DOMContentLoaded", () => {
+      carregarAvisos();
+      carregarNivers();
+    });
+
+    // --- LÓGICA DOS AVISOS ---
+    function carregarAvisos() {
+      const avisos = JSON.parse(localStorage.getItem("avisos")) || ["Churrasco no Domingo"];
+      const lista = document.getElementById("listaAvisos");
+      lista.innerHTML = "";
+      avisos.forEach((aviso, index) => {
+        lista.innerHTML += `
+          <li>
+            <span>${aviso}</span>
+            <button class="btn-del" onclick="removerAviso(${index})">✕</button>
+          </li>`;
+      });
+    }
+
+    function adicionarAviso() {
+      const input = document.getElementById("novoAviso");
+      if (!input.value.trim()) return;
+      const avisos = JSON.parse(localStorage.getItem("avisos")) || ["Churrasco no Domingo"];
+      avisos.push(input.value);
+      localStorage.setItem("avisos", JSON.stringify(avisos));
+      input.value = "";
+      carregarAvisos();
+    }
+
+    function removerAviso(index) {
+      const avisos = JSON.parse(localStorage.getItem("avisos")) || [];
+      avisos.splice(index, 1);
+      localStorage.setItem("avisos", JSON.stringify(avisos));
+      carregarAvisos();
+    }
+
+    // --- LÓGICA DOS ANIVERSÁRIOS ---
+    function carregarNivers() {
+      const nivers = JSON.parse(localStorage.getItem("nivers")) || [{nome: "Maria", data: "12/Out"}];
+      const lista = document.getElementById("listaNivers");
+      lista.innerHTML = "";
+      nivers.forEach((item, index) => {
+        lista.innerHTML += `
+          <li>
+            <span><strong>${item.nome}</strong></span>
+            <div>
+              <small>${item.data}</small>
+              <button class="btn-del" onclick="removerNiver(${index})">✕</button>
+            </div>
+          </li>`;
+      });
+    }
+
+    function adicionarNiver() {
+      const nome = document.getElementById("nomeNiver");
+      const data = document.getElementById("dataNiver");
+      if (!nome.value.trim() || !data.value.trim()) return;
+      
+      const nivers = JSON.parse(localStorage.getItem("nivers")) || [{nome: "Maria", data: "12/Out"}];
+      nivers.push({ nome: nome.value, data: data.value });
+      localStorage.setItem("nivers", JSON.stringify(nivers));
+      
+      nome.value = "";
+      data.value = "";
+      carregarNivers();
+    }
+
+    function removerNiver(index) {
+      const nivers = JSON.parse(localStorage.getItem("nivers")) || [];
+      nivers.splice(index, 1);
+      localStorage.setItem("nivers", JSON.stringify(nivers));
+      carregarNivers();
+    }
+  </script>
+
+</body>
+</html>
